@@ -1,0 +1,48 @@
+# フロントエンド開発環境 Dockerfile
+# React + TypeScript + Vite
+
+# ベースイメージ: Node.js 18 (LTS)
+FROM node:18-alpine
+
+# 作業ディレクトリを設定
+WORKDIR /app
+
+# パッケージマネージャーのキャッシュを活用するため、package.json を先にコピー
+COPY package*.json ./
+
+# 依存関係をインストール
+# npm ci は package-lock.json を使用してクリーンインストール
+RUN npm ci
+
+# 開発に必要な追加ツールをインストール
+RUN apk add --no-cache \
+    curl \
+    git
+
+# ヘルスチェック用のcurlが使えるようにする
+RUN npm install -g npm@latest
+
+# ソースコードはdocker-compose.ymlのvolumesでマウントされる
+# ここでは空のディレクトリを作成
+RUN mkdir -p src public
+
+# Vite dev serverのポートを公開
+EXPOSE 3000
+
+# デフォルトコマンド（docker-compose.ymlで上書き可能）
+CMD ["npm", "run", "dev"]
+
+# ビルド情報（メタデータ）
+LABEL maintainer="Meddle Development Team"
+LABEL description="Meddle Frontend Development Container (React + TypeScript + Vite)"
+LABEL version="0.1.0"
+
+# 日本語ロケールを設定（エラーメッセージ用）
+ENV LANG=ja_JP.UTF-8
+ENV LC_ALL=ja_JP.UTF-8
+
+# Node.jsのメモリ制限を設定（開発環境）
+ENV NODE_OPTIONS="--max-old-space-size=4096"
+
+# Viteの設定：ホストを0.0.0.0に設定（コンテナ外部からアクセス可能）
+ENV VITE_HOST=0.0.0.0

@@ -16,6 +16,7 @@
 ## Path Conventions
 
 Tauri desktop app structure:
+
 - **Backend**: `src-tauri/src/` (Rust)
 - **Frontend**: `src/` (React + TypeScript)
 - **Tests**: `tests/` (unit, integration, component)
@@ -26,9 +27,9 @@ Tauri desktop app structure:
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create Docker development environment with docker-compose.yml in project root
-- [ ] T002 Create Dockerfile.frontend for React development container in project root
-- [ ] T003 Create src-tauri/Dockerfile for Rust development container
+- [x] T001 Create Docker development environment with docker-compose.yml in project root
+- [x] T002 Create Dockerfile.frontend for React development container in project root
+- [x] T003 Create Dockerfile.backend for Rust development container in project root
 - [ ] T004 [P] Initialize package.json with dependencies (React, Tauri API, DOMPurify, Vitest) in project root
 - [ ] T005 [P] Initialize Cargo.toml with dependencies (Tauri, serde, tokio, regex, sha2, chrono, tempfile) in src-tauri/
 - [ ] T006 [P] Create tsconfig.json with strict mode enabled in project root
