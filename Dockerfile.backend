@@ -1,56 +1,27 @@
 # バックエンド開発環境 Dockerfile
 # Rust + Tauri
 #
+# 注意: このDockerfileを使用する前に、T005でCargo.tomlを作成してください
+#
 # プロジェクト構造:
 # プロジェクトルート/
 # ├── src/                  # フロントエンド（React + TypeScript）
 # ├── src-tauri/            # バックエンド（Rust + Tauri）
 # │   ├── src/
-# │   ├── Cargo.toml
+# │   ├── Cargo.toml       # T005で作成
 # │   └── tauri.conf.json
-# ├── Dockerfile.frontend   # このファイルの兄弟
+# ├── Dockerfile.frontend
 # └── Dockerfile.backend    # このファイル
 
-# マルチステージビルド: ビルドステージ
-FROM rust:1.75-slim as builder
-
-# 作業ディレクトリを設定（バックエンドのビルド用）
-WORKDIR /app/src-tauri
-
-# システム依存関係をインストール（Tauri用）
-RUN apt-get update && apt-get install -y \
-    libwebkit2gtk-4.0-dev \
-    build-essential \
-    curl \
-    wget \
-    libssl-dev \
-    libgtk-3-dev \
-    libayatana-appindicator3-dev \
-    librsvg2-dev \
-    pkg-config \
-    && rm -rf /var/lib/apt/lists/*
-
-# cargo-watchをインストール（ホットリロード用）
-RUN cargo install cargo-watch
-
-# Cargo.toml と Cargo.lock をコピー（依存関係キャッシュ用）
-COPY src-tauri/Cargo.toml src-tauri/Cargo.lock ./
-
-# ダミーのmain.rsを作成して依存関係をビルド（キャッシュ活用）
-RUN mkdir src && \
-    echo "fn main() {}" > src/main.rs && \
-    cargo build --no-default-features && \
-    rm -rf src
-
-# 開発ステージ
-FROM rust:1.75-slim
+# ベースイメージ: Rust最新版（edition2024対応）
+FROM rust:latest
 
 # 作業ディレクトリを設定
 WORKDIR /app/src-tauri
 
-# システム依存関係をインストール
+# システム依存関係をインストール（Tauri用）
 RUN apt-get update && apt-get install -y \
-    libwebkit2gtk-4.0-dev \
+    libwebkit2gtk-4.1-dev \
     build-essential \
     curl \
     wget \
@@ -62,20 +33,32 @@ RUN apt-get update && apt-get install -y \
     git \
     && rm -rf /var/lib/apt/lists/*
 
-# cargo-watchをインストール
+# cargo-watchをインストール（ホットリロード用）
+# 最新版を使用
 RUN cargo install cargo-watch
 
-# ビルドステージから依存関係をコピー
-COPY --from=builder /usr/local/cargo /usr/local/cargo
-COPY --from=builder /app/src-tauri/target /app/src-tauri/target
-
-# ソースコードはdocker-compose.ymlのvolumesでマウントされる
+# ソースコードとCargo.tomlはdocker-compose.ymlのvolumesでマウントされる
 # ここでは空のディレクトリを作成
-RUN mkdir -p src
+RUN mkdir -p src target
 
-# デフォルトコマンド（docker-compose.ymlで上書き可能）
-# --no-default-features: GUI機能を無効化（開発環境ではCLIモードで実行）
-CMD ["cargo", "watch", "-x", "run --no-default-features"]
+# コンテナ起動時の処理
+# 1. Cargo.tomlの存在確認
+# 2. 依存関係のビルド
+# 3. cargo watchを起動
+CMD if [ ! -f Cargo.toml ]; then \
+        echo "❌ Error: Cargo.toml not found!"; \
+        echo ""; \
+        echo "Please run T005 first to create Cargo.toml:"; \
+        echo "  - Create Cargo.toml with Tauri, serde, tokio, regex, sha2, chrono, tempfile dependencies"; \
+        echo ""; \
+        echo "Then restart the container with: docker compose up"; \
+        tail -f /dev/null; \
+    else \
+        echo "📦 Building Rust dependencies..."; \
+        cargo build --no-default-features || true; \
+        echo "👀 Starting cargo watch..."; \
+        cargo watch -x 'run --no-default-features'; \
+    fi
 
 # ビルド情報（メタデータ）
 LABEL maintainer="Meddle Development Team"

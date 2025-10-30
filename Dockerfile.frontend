@@ -1,5 +1,7 @@
 # フロントエンド開発環境 Dockerfile
 # React + TypeScript + Vite
+#
+# 注意: このDockerfileを使用する前に、T004でpackage.jsonを作成してください
 
 # ベースイメージ: Node.js 18 (LTS)
 FROM node:18-alpine
@@ -7,30 +9,36 @@ FROM node:18-alpine
 # 作業ディレクトリを設定
 WORKDIR /app
 
-# パッケージマネージャーのキャッシュを活用するため、package.json を先にコピー
-COPY package*.json ./
-
-# 依存関係をインストール
-# npm ci は package-lock.json を使用してクリーンインストール
-RUN npm ci
-
-# 開発に必要な追加ツールをインストール
+# 開発に必要なツールをインストール
 RUN apk add --no-cache \
     curl \
     git
 
-# ヘルスチェック用のcurlが使えるようにする
-RUN npm install -g npm@latest
-
-# ソースコードはdocker-compose.ymlのvolumesでマウントされる
+# ソースコードとpackage.jsonはdocker-compose.ymlのvolumesでマウントされる
 # ここでは空のディレクトリを作成
-RUN mkdir -p src public
+RUN mkdir -p src public node_modules
 
 # Vite dev serverのポートを公開
 EXPOSE 3000
 
-# デフォルトコマンド（docker-compose.ymlで上書き可能）
-CMD ["npm", "run", "dev"]
+# コンテナ起動時の処理
+# 1. package.jsonの存在確認
+# 2. node_modulesが空の場合、npm installを実行
+# 3. dev serverを起動
+CMD if [ ! -f package.json ]; then \
+        echo "❌ Error: package.json not found!"; \
+        echo ""; \
+        echo "Please run T004 first to create package.json:"; \
+        echo "  - Create package.json with React, Tauri API, DOMPurify, Vitest dependencies"; \
+        echo ""; \
+        echo "Then restart the container with: docker compose up"; \
+        tail -f /dev/null; \
+    elif [ -z \"\$(ls -A node_modules 2>/dev/null)\" ]; then \
+        echo \"📦 Installing dependencies...\"; \
+        npm install && npm run dev; \
+    else \
+        npm run dev; \
+    fi
 
 # ビルド情報（メタデータ）
 LABEL maintainer="Meddle Development Team"

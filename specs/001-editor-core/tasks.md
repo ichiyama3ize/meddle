@@ -30,11 +30,11 @@ Tauri desktop app structure:
 - [x] T001 Create Docker development environment with docker-compose.yml in project root
 - [x] T002 Create Dockerfile.frontend for React development container in project root
 - [x] T003 Create Dockerfile.backend for Rust development container in project root
-- [ ] T004 [P] Initialize package.json with dependencies (React, Tauri API, DOMPurify, Vitest) in project root
-- [ ] T005 [P] Initialize Cargo.toml with dependencies (Tauri, serde, tokio, regex, sha2, chrono, tempfile) in src-tauri/
-- [ ] T006 [P] Create tsconfig.json with strict mode enabled in project root
-- [ ] T007 [P] Create vite.config.ts with React plugin in project root
-- [ ] T008 [P] Configure ESLint and Prettier for Japanese comments in project root
+- [x] T004 [P] Initialize package.json with dependencies (React, Tauri API, DOMPurify, Vitest) in project root
+- [x] T005 [P] Initialize Cargo.toml with dependencies (Tauri, serde, tokio, regex, sha2, chrono, tempfile) in src-tauri/
+- [x] T006 [P] Create tsconfig.json with strict mode enabled in project root
+- [x] T007 [P] Create vite.config.ts with React plugin in project root
+- [x] T008 [P] Configure ESLint and Prettier for Japanese comments in project root
 
 ---
 
