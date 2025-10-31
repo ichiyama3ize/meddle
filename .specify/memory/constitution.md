@@ -1,10 +1,12 @@
 <!--
 Sync Impact Report:
-- Version change: 1.3.0 → 1.4.0
-- Added principles: XV. Containerized Development
-- Modified sections: Technical Standards (added Docker requirements), Development Workflow (added container setup requirements)
-- Templates requiring updates: ⚠ pending (plan-template.md may need Docker context fields)
-- Follow-up TODOs: None - Docker policies integrated
+- Version change: 1.5.0 → 1.6.0
+- Modified principles:
+  - XII. Rust Safety & Performance → Type Safety & Memory Safety (added TypeScript as acceptable alternative)
+  - III. Clean Architecture Boundaries (added Electron/Node.js support)
+- Modified sections: None (Technical Standards already technology-agnostic)
+- Templates requiring updates: ✅ plan-template.md (no changes needed - supports multiple backends), ✅ spec-template.md (no changes needed), ✅ tasks-template.md (no changes needed)
+- Follow-up TODOs: Update plan.md to reflect Electron technology stack, update docker-compose.yml to single-service Electron configuration
 -->
 
 # Meddle Constitution
@@ -25,9 +27,9 @@ User interface MUST prioritize Japanese text processing including vertical writi
 
 ### III. Clean Architecture Boundaries
 
-Frontend (React/TypeScript) and backend (Rust/Tauri) MUST communicate exclusively through well-defined IPC commands. Each layer MUST maintain single responsibility and avoid cross-layer leakage of implementation details.
+Frontend (React/TypeScript) and backend (Node.js/Electron main process or Rust/Tauri) MUST communicate exclusively through well-defined IPC commands or API contracts. Each layer MUST maintain single responsibility and avoid cross-layer leakage of implementation details. Type-safe interfaces MUST be enforced at architectural boundaries.
 
-**Rationale**: Clear separation enables independent development, testing, and maintenance of each layer.
+**Rationale**: Clear separation enables independent development, testing, and maintenance of each layer. IPC boundaries (Electron) or command patterns (Tauri) provide natural seams for testing and replacement.
 
 ### IV. Type Safety Throughout
 
@@ -77,11 +79,22 @@ UI responsiveness MUST be maintained through debounced operations, proper async 
 
 **Rationale**: Text editors require instant feedback; performance issues break writing flow and reduce productivity for creative work.
 
-### XII. Rust Safety & Performance
+### XII. Type Safety & Memory Safety
 
-Backend code MUST leverage Rust's ownership system for memory safety without garbage collection overhead. Error handling MUST use typed Result types with structured error codes. All Tauri commands MUST return ApiError for consistent frontend error handling. Performance-critical operations MUST avoid unnecessary allocations and copying.
+Backend implementations MUST guarantee type safety and memory safety through one of these approaches:
 
-**Rationale**: Rust's zero-cost abstractions and memory safety enable reliable high-performance backend operations essential for real-time document editing without compromising safety.
+- **Rust** (preferred for performance-critical operations): Leverage ownership system for compile-time memory safety guarantees, zero-cost abstractions, and predictable performance
+- **TypeScript strict mode** (acceptable for I/O-bound applications): When combined with comprehensive testing and proper error handling patterns
+
+Backend technology choice MUST be justified based on:
+
+- Performance requirements (Rust for operations requiring <100ms latency)
+- Team expertise and velocity (TypeScript for rapid development with existing JavaScript knowledge)
+- Complexity trade-offs (avoid premature optimization; choose simpler stack unless performance validated as bottleneck)
+
+Error handling MUST use typed patterns (Rust Result types or TypeScript discriminated unions). All backend APIs MUST have type-safe interfaces validated at compile time. Performance-critical operations MUST avoid unnecessary allocations and copying.
+
+**Rationale**: Type safety and memory safety prevent runtime errors and data corruption. Rust provides compile-time guarantees ideal for high-performance, safety-critical scenarios. TypeScript strict mode with comprehensive testing achieves equivalent runtime safety for I/O-bound applications like text editors, enabling faster development with lower learning curve while maintaining data integrity through transactional file operations and cryptographic verification.
 
 ### XIII. Service Layer Architecture
 
@@ -99,7 +112,9 @@ All file operations MUST be atomic using temporary directories and atomic swaps.
 
 Development and deployment environments MUST be containerized using Docker. Container configuration MUST be defined in docker-compose.yml for consistent environment setup. Services MUST be orchestrated using `docker compose` command. Container images MUST use multi-stage builds to minimize size. Development containers MUST mount source code as volumes for hot-reload capability.
 
-**Rationale**: Containerization ensures consistent development environments across team members and platforms; eliminates "works on my machine" issues and simplifies onboarding for new developers.
+Configuration MUST be centralized in .env files and docker-compose.yml. Dockerfiles MUST NOT hardcode environment-specific values such as ports, API endpoints, or feature flags. All runtime configuration MUST be injectable through environment variables defined in .env or docker-compose.yml environment sections.
+
+**Rationale**: Containerization ensures consistent development environments across team members and platforms; eliminates "works on my machine" issues and simplifies onboarding for new developers. Centralized configuration prevents drift between Dockerfiles and docker-compose.yml, enabling environment-specific customization without rebuilding images.
 
 ## Technical Standards
 
@@ -158,10 +173,17 @@ Development and deployment environments MUST be containerized using Docker. Cont
 - Container images MUST use official base images from trusted registries
 - Multi-stage builds MUST separate build and runtime dependencies
 - Development containers MUST use volume mounts for source code hot-reload
-- Environment variables MUST be used for configuration (no hardcoded values)
+- Environment variables MUST be used for configuration (no hardcoded values in Dockerfiles)
 - Container health checks MUST be defined for all services
 - Container resource limits (CPU, memory) MUST be specified for production
 - Docker networking MUST use bridge or custom networks (no host mode in production)
+- Configuration MUST be centralized:
+  - Project-wide defaults MUST be defined in .env file at repository root
+  - Service-specific overrides MUST be defined in docker-compose.yml environment sections
+  - Dockerfiles MUST NOT contain hardcoded ports, URLs, or environment-specific values
+  - ENV instructions in Dockerfiles MUST only set build-time constants or universal defaults
+  - All runtime configuration (ports, database URLs, API keys, feature flags) MUST be injectable via .env or docker-compose.yml
+- .env file MUST be documented with .env.example showing all required variables
 
 ## Development Workflow
 
@@ -183,6 +205,8 @@ Development and deployment environments MUST be containerized using Docker. Cont
 - Database migrations and seed data MUST run automatically on container startup
 - Container logs MUST be accessible via `docker compose logs`
 - Hot-reload MUST work for both frontend and backend code changes
+- Environment configuration MUST be documented in .env.example
+- Developers MUST copy .env.example to .env and customize for their environment
 
 ### Code Review Standards
 
@@ -196,6 +220,7 @@ Development and deployment environments MUST be containerized using Docker. Cont
 - Service layer architecture and dependency patterns MUST be reviewed
 - File operation safety and transactional integrity MUST be verified
 - Docker configuration changes MUST be tested in clean container environment
+- Configuration centralization MUST be verified (no hardcoded values in Dockerfiles)
 
 ### Quality Gates
 
@@ -211,6 +236,7 @@ Development and deployment environments MUST be containerized using Docker. Cont
 - File operation integrity MUST be validated through corruption testing
 - Docker builds MUST succeed without errors or warnings
 - Container health checks MUST pass before deployment
+- .env.example MUST be updated when new configuration variables are added
 
 ## Governance
 
@@ -224,6 +250,6 @@ Frontend development MUST prioritize user experience for Japanese creative writi
 
 Backend development MUST ensure data safety and performance through Rust's safety guarantees, clear service architecture, and transactional file operations with integrity protection.
 
-Containerized environments MUST be maintained and updated regularly. Docker configurations MUST be tested in isolation to prevent environment-specific issues.
+Containerized environments MUST be maintained and updated regularly. Docker configurations MUST be tested in isolation to prevent environment-specific issues. Configuration changes MUST be centralized in .env and docker-compose.yml to maintain consistency across development, testing, and production environments.
 
-**Version**: 1.4.0 | **Ratified**: 2025-10-28 | **Last Amended**: 2025-10-30
+**Version**: 1.6.0 | **Ratified**: 2025-10-28 | **Last Amended**: 2025-10-31
