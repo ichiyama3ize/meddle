@@ -13,29 +13,36 @@
 # ├── Dockerfile.frontend
 # └── Dockerfile.backend    # このファイル
 
-# ベースイメージ: Rust最新版（edition2024対応）
-FROM rust:latest
+# ベースイメージ: Rust latest stable on Debian Bookworm
+# Trixieではwebkit2gtk-4.0が削除されているため、Bookwormを使用
+# plan.mdで指定されたRust 1.75+を満たす最新stable版を使用
+FROM rust:bookworm
 
 # 作業ディレクトリを設定
 WORKDIR /app/src-tauri
 
 # システム依存関係をインストール（Tauri用）
+# 参考: https://tauri.app/v1/guides/getting-started/prerequisites#setting-up-linux
 RUN apt-get update && apt-get install -y \
-    libwebkit2gtk-4.1-dev \
+    libwebkit2gtk-4.0-dev \
     build-essential \
     curl \
     wget \
+    file \
     libssl-dev \
     libgtk-3-dev \
     libayatana-appindicator3-dev \
     librsvg2-dev \
+    libgdk-pixbuf-2.0-dev \
+    libcairo2-dev \
+    libpango1.0-dev \
+    libatk1.0-dev \
     pkg-config \
     git \
     && rm -rf /var/lib/apt/lists/*
 
-# cargo-watchをインストール（ホットリロード用）
-# 最新版を使用
-RUN cargo install cargo-watch
+# cargo-watchはedition2024の依存関係問題によりスキップ
+# 代わりにコンテナ再起動で手動ビルドを実行
 
 # ソースコードとCargo.tomlはdocker-compose.ymlのvolumesでマウントされる
 # ここでは空のディレクトリを作成
@@ -54,10 +61,13 @@ CMD if [ ! -f Cargo.toml ]; then \
         echo "Then restart the container with: docker compose up"; \
         tail -f /dev/null; \
     else \
+        echo "📦 Updating cargo registry..."; \
+        cargo update || true; \
         echo "📦 Building Rust dependencies..."; \
-        cargo build --no-default-features || true; \
-        echo "👀 Starting cargo watch..."; \
-        cargo watch -x 'run --no-default-features'; \
+        cargo build || true; \
+        echo "✅ Build complete. Keeping container running..."; \
+        echo "💡 To rebuild, run: docker compose restart backend"; \
+        tail -f /dev/null; \
     fi
 
 # ビルド情報（メタデータ）

@@ -33,8 +33,8 @@ CMD if [ ! -f package.json ]; then \
         echo ""; \
         echo "Then restart the container with: docker compose up"; \
         tail -f /dev/null; \
-    elif [ -z \"\$(ls -A node_modules 2>/dev/null)\" ]; then \
-        echo \"📦 Installing dependencies...\"; \
+    elif [ ! -d node_modules ] || [ -z "$(ls -A node_modules 2>/dev/null)" ]; then \
+        echo "📦 Installing dependencies..."; \
         npm install && npm run dev; \
     else \
         npm run dev; \

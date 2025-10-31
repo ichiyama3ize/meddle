@@ -12,6 +12,7 @@ services:
       - ./index.html:/app/index.html
       - ./vite.config.ts:/app/vite.config.ts
       - ./tsconfig.json:/app/tsconfig.json
+      - ./tsconfig.node.json:/app/tsconfig.node.json
       - ./package.json:/app/package.json
       - ./package-lock.json:/app/package-lock.json
       # node_modulesは名前付きボリューム（パフォーマンス向上）
@@ -39,10 +40,7 @@ services:
     container_name: meddle-backend
     volumes:
       # Rustソースコードをマウント（ホットリロード用）
-      - ./src-tauri/src:/app/src-tauri/src
-      - ./src-tauri/Cargo.toml:/app/src-tauri/Cargo.toml
-      - ./src-tauri/Cargo.lock:/app/src-tauri/Cargo.lock
-      - ./src-tauri/tauri.conf.json:/app/src-tauri/tauri.conf.json
+      - ./src-tauri:/app/src-tauri
       # Cargoキャッシュは名前付きボリューム（ビルド高速化）
       - cargo_cache:/usr/local/cargo/registry
       - cargo_git:/usr/local/cargo/git
