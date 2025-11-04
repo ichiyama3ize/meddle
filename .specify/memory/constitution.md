@@ -83,18 +83,19 @@ UI responsiveness MUST be maintained through debounced operations, proper async 
 
 Backend implementations MUST guarantee type safety and memory safety through one of these approaches:
 
-- **Rust** (preferred for performance-critical operations): Leverage ownership system for compile-time memory safety guarantees, zero-cost abstractions, and predictable performance
-- **TypeScript strict mode** (acceptable for I/O-bound applications): When combined with comprehensive testing and proper error handling patterns
+- **TypeScript strict mode + Electron/Node.js** (recommended for desktop applications): Leverage strict TypeScript compilation, comprehensive testing, and Node.js ecosystem maturity for rapid development with proven stability
+- **Rust + Tauri** (acceptable for extreme performance requirements): When validated performance bottlenecks exist requiring <50ms p95 latency that Node.js cannot achieve
 
 Backend technology choice MUST be justified based on:
 
-- Performance requirements (Rust for operations requiring <100ms latency)
-- Team expertise and velocity (TypeScript for rapid development with existing JavaScript knowledge)
-- Complexity trade-offs (avoid premature optimization; choose simpler stack unless performance validated as bottleneck)
+- Performance requirements (TypeScript/Node.js sufficient for file I/O operations <200ms; Rust only if benchmarks prove bottleneck)
+- Team expertise and velocity (TypeScript/Electron preferred for rapid development with large ecosystem)
+- Complexity trade-offs (avoid premature optimization; Electron/Node.js default unless performance validated as critical blocker)
+- Platform integration (Electron provides mature cross-platform APIs; Tauri for memory-constrained environments)
 
-Error handling MUST use typed patterns (Rust Result types or TypeScript discriminated unions). All backend APIs MUST have type-safe interfaces validated at compile time. Performance-critical operations MUST avoid unnecessary allocations and copying.
+Error handling MUST use typed patterns (TypeScript discriminated unions or Rust Result types). All backend APIs MUST have type-safe interfaces validated at compile time. Performance-critical operations MUST avoid unnecessary allocations and copying.
 
-**Rationale**: Type safety and memory safety prevent runtime errors and data corruption. Rust provides compile-time guarantees ideal for high-performance, safety-critical scenarios. TypeScript strict mode with comprehensive testing achieves equivalent runtime safety for I/O-bound applications like text editors, enabling faster development with lower learning curve while maintaining data integrity through transactional file operations and cryptographic verification.
+**Rationale**: Type safety and memory safety prevent runtime errors and data corruption. TypeScript strict mode with comprehensive testing and Node.js's proven file system APIs achieve sufficient runtime safety for text editors. Electron provides mature cross-platform desktop integration, extensive ecosystem, and faster development cycles. Rust/Tauri reserved for validated performance bottlenecks where Node.js's event loop proves insufficient. Data integrity maintained through transactional file operations and cryptographic verification regardless of backend choice.
 
 ### XIII. Service Layer Architecture
 
@@ -110,11 +111,13 @@ All file operations MUST be atomic using temporary directories and atomic swaps.
 
 ### XV. Containerized Development
 
-Development and deployment environments MUST be containerized using Docker. Container configuration MUST be defined in docker-compose.yml for consistent environment setup. Services MUST be orchestrated using `docker compose` command. Container images MUST use multi-stage builds to minimize size. Development containers MUST mount source code as volumes for hot-reload capability.
+Development environments MUST be containerized using Docker. Container configuration MUST be defined in docker-compose.yml for consistent environment setup. For Electron applications, a single-service container MUST provide Node.js development environment with hot-reload capability. For Tauri applications, separate frontend and backend containers MAY be used if build complexity justifies separation.
+
+Container images MUST use multi-stage builds to minimize size. Development containers MUST mount source code as volumes for hot-reload capability. Electron applications MUST use xvfb or similar for headless testing in containers.
 
 Configuration MUST be centralized in .env files and docker-compose.yml. Dockerfiles MUST NOT hardcode environment-specific values such as ports, API endpoints, or feature flags. All runtime configuration MUST be injectable through environment variables defined in .env or docker-compose.yml environment sections.
 
-**Rationale**: Containerization ensures consistent development environments across team members and platforms; eliminates "works on my machine" issues and simplifies onboarding for new developers. Centralized configuration prevents drift between Dockerfiles and docker-compose.yml, enabling environment-specific customization without rebuilding images.
+**Rationale**: Containerization ensures consistent development environments across team members and platforms; eliminates "works on my machine" issues and simplifies onboarding for new developers. Electron's architecture (single Node.js process with renderer and main) suits single-container development. Centralized configuration prevents drift between Dockerfiles and docker-compose.yml, enabling environment-specific customization without rebuilding images.
 
 ## Technical Standards
 
@@ -158,14 +161,24 @@ Configuration MUST be centralized in .env files and docker-compose.yml. Dockerfi
 
 ### Backend Standards
 
+**For TypeScript/Electron backends:**
+
+- TypeScript MUST be used with strict mode enabled for all backend code
+- All IPC handlers (ipcMain.handle) MUST return Promise<Result<T, ApiError>> for consistent error handling
+- Service layer organization MUST follow dependency injection patterns with clear interface boundaries
+- File operations MUST use Node.js fs.promises with transactional patterns (temp + atomic rename)
+- Path validation MUST prevent directory traversal attacks using path.normalize() and allowlist checks
+- Async operations MUST use async/await with proper error propagation (avoid callback hell)
+- Dependencies MUST be managed through package.json with exact versions (no ^ or ~ in production)
+- Security-sensitive operations MUST undergo additional review and testing
+- Main/renderer process isolation MUST be enforced through contextBridge (no nodeIntegration)
+
+**For Rust/Tauri backends (if justified):**
+
 - Rust code MUST use strict compiler settings with deny(unsafe_code) for core modules
 - All Tauri commands MUST return Result<T, ApiError> for consistent error handling
-- Service layer organization MUST follow dependency injection patterns
-- File operations MUST use transactional patterns with backup/rollback capabilities
-- Path validation MUST prevent directory traversal attacks
 - Async operations MUST use tokio::task::spawn_blocking for I/O bound work
 - Dependencies MUST be managed through Cargo.toml with explicit version constraints
-- Security-sensitive operations MUST undergo additional review and testing
 
 ### Docker Standards
 
@@ -252,4 +265,4 @@ Backend development MUST ensure data safety and performance through Rust's safet
 
 Containerized environments MUST be maintained and updated regularly. Docker configurations MUST be tested in isolation to prevent environment-specific issues. Configuration changes MUST be centralized in .env and docker-compose.yml to maintain consistency across development, testing, and production environments.
 
-**Version**: 1.6.0 | **Ratified**: 2025-10-28 | **Last Amended**: 2025-10-31
+**Version**: 1.7.0 | **Ratified**: 2025-10-28 | **Last Amended**: 2025-11-04

@@ -1,7 +1,8 @@
 # Tasks: エディタコア機能
 
-**Input**: Design documents from `/specs/001-editor-core/`
-**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/
+**Feature**: 001-editor-core
+**Tech Stack**: Electron + TypeScript + React + Node.js
+**Input**: Design documents from `/specs/001-editor-core/` (plan.md, spec.md, data-model.md)
 
 **Tests**: TDD is mandatory per Constitution Principle VIII. Tests MUST be written before implementation.
 
@@ -15,11 +16,11 @@
 
 ## Path Conventions
 
-Tauri desktop app structure:
+Electron desktop app structure:
 
-- **Backend**: `src-tauri/src/` (Rust)
-- **Frontend**: `src/` (React + TypeScript)
-- **Tests**: `tests/` (unit, integration, component)
+- **Main Process (Backend)**: `electron/main/` (Node.js + TypeScript)
+- **Renderer Process (Frontend)**: `src/` (React + TypeScript)
+- **Tests**: `tests/` (unit, component, integration, e2e)
 
 ---
 
@@ -27,14 +28,16 @@ Tauri desktop app structure:
 
 **Purpose**: Project initialization and basic structure
 
-- [x] T001 Create Docker development environment with docker-compose.yml in project root
-- [x] T002 Create Dockerfile.frontend for React development container in project root
-- [x] T003 Create Dockerfile.backend for Rust development container in project root
-- [x] T004 [P] Initialize package.json with dependencies (React, Tauri API, DOMPurify, Vitest) in project root
-- [x] T005 [P] Initialize Cargo.toml with dependencies (Tauri, serde, tokio, regex, sha2, chrono, tempfile) in src-tauri/
-- [x] T006 [P] Create tsconfig.json with strict mode enabled in project root
-- [x] T007 [P] Create vite.config.ts with React plugin in project root
-- [x] T008 [P] Configure ESLint and Prettier for Japanese comments in project root
+- [ ] T001 Create docker-compose.yml for single-service Electron development environment in project root
+- [ ] T002 Create Dockerfile with Node.js 20 + Electron + xvfb for headless testing in project root
+- [ ] T003 Create .env.example with environment variables template in project root
+- [ ] T004 [P] Initialize package.json with dependencies (Electron, React, Vite, TypeScript) in project root
+- [ ] T005 [P] Add devDependencies (Vitest, Playwright, React Testing Library, ESLint, Prettier) to package.json
+- [ ] T006 [P] Create tsconfig.json with strict mode enabled for both main and renderer processes in project root
+- [ ] T007 [P] Create vite.config.ts with Electron plugin and React plugin in project root
+- [ ] T008 [P] Create electron-builder.yml for Windows/macOS/Linux packaging in project root
+- [ ] T009 [P] Configure ESLint and Prettier for Japanese comments in project root
+- [ ] T010 [P] Create .gitignore with Electron-specific patterns in project root
 
 ---
 
@@ -44,38 +47,44 @@ Tauri desktop app structure:
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-### Backend Foundation
+### Backend Foundation (Main Process)
 
-- [ ] T009 [P] Create src-tauri/src/models/error.rs with MeddleError enum and ApiError struct
-- [ ] T010 [P] Create src-tauri/src/models/metadata.rs with Metadata struct and validation
-- [ ] T011 [P] Create src-tauri/src/models/document.rs with Document and Decoration structs
-- [ ] T012 [P] Create src-tauri/src/models/mod.rs to export all model types
-- [ ] T013 [P] Create src-tauri/src/utils/hash.rs with SHA256 hashing functions
-- [ ] T014 [P] Create src-tauri/src/utils/serializer.rs for JSON serialization helpers
-- [ ] T015 [P] Create src-tauri/src/utils/mod.rs to export utilities
-- [ ] T016 Create src-tauri/src/services/integrity_service.rs with hash calculation and verification
-- [ ] T017 [P] Create src-tauri/src/services/file_service.rs with read/write/permissions methods
-- [ ] T018 [P] Create src-tauri/src/services/metadata_service.rs for metadata CRUD operations
-- [ ] T019 Create src-tauri/src/services/parser_service.rs for Aozora Bunko format parsing
-- [ ] T020 Create src-tauri/src/services/document_service.rs orchestrating all services
-- [ ] T021 [P] Create src-tauri/src/services/mod.rs to export all services
-- [ ] T022 Create src-tauri/src/state.rs with AppState struct
-- [ ] T023 [P] Create src-tauri/src/commands/mod.rs for command exports
+- [ ] T011 [P] Create electron/main/models/error.ts with MeddleError class and ApiError interface
+- [ ] T012 [P] Create electron/main/models/metadata.ts with Metadata interface and validation
+- [ ] T013 [P] Create electron/main/models/document.ts with Document and Decoration interfaces
+- [ ] T014 [P] Create electron/main/models/index.ts to export all model types
+- [ ] T015 [P] Create electron/main/utils/hash.ts with SHA256 hashing functions using Node.js crypto
+- [ ] T016 [P] Create electron/main/utils/path.ts with path traversal validation functions
+- [ ] T017 [P] Create electron/main/utils/index.ts to export utilities
+- [ ] T018 Create electron/main/services/integrity_service.ts with hash calculation and verification methods
+- [ ] T019 [P] Create electron/main/services/file_service.ts with read/write/transactional save using fs.promises and fs-extra
+- [ ] T020 [P] Create electron/main/services/metadata_service.ts for metadata CRUD operations
+- [ ] T021 Create electron/main/services/parser_service.ts for Aozora Bunko format parsing (ruby notation)
+- [ ] T022 Create electron/main/services/document_service.ts orchestrating all services
+- [ ] T023 [P] Create electron/main/services/index.ts to export all services
+- [ ] T024 Create electron/main/state.ts with AppState class for main process state management
+- [ ] T025 [P] Create electron/main/ipc/document_handlers.ts with ipcMain.handle for document operations
+- [ ] T026 [P] Create electron/main/ipc/metadata_handlers.ts with ipcMain.handle for metadata operations
+- [ ] T027 [P] Create electron/main/ipc/index.ts to register all IPC handlers
+- [ ] T028 Create electron/main/preload.ts with contextBridge exposing electronAPI (security boundary)
+- [ ] T029 Create electron/main/main.ts with BrowserWindow creation, security settings, IPC registration
 
-### Frontend Foundation
+### Frontend Foundation (Renderer Process)
 
-- [ ] T024 [P] Create src/types/document.ts with Document, Metadata, Decoration interfaces
-- [ ] T025 [P] Create src/types/errors.ts with ApiError and ErrorCode types
-- [ ] T026 [P] Create src/types/commands.ts with TauriCommands interface
-- [ ] T027 Create src/services/tauri_bridge.ts with TauriBridge class and error handling
-- [ ] T028 [P] Create src/services/editor_service.ts with text manipulation utilities
-- [ ] T029 [P] Create src/services/parser_service.ts for client-side parsing
-- [ ] T030 Create src/contexts/AppContext.tsx with dialog management
-- [ ] T031 [P] Create src/styles/global.css with base styles
-- [ ] T032 [P] Create src/styles/editor.css with horizontal/vertical writing modes
-- [ ] T033 [P] Create src/styles/vertical_text.css for ruby notation in vertical mode
-- [ ] T034 [P] Create src/styles/components.css for UI components
-- [ ] T035 [P] Create src/styles/theme.css for color scheme
+- [ ] T030 [P] Create src/types/document.ts with Document, Metadata, Decoration interfaces
+- [ ] T031 [P] Create src/types/errors.ts with ApiError and ErrorCode types
+- [ ] T032 [P] Create src/types/ipc.ts with ElectronAPI type definition matching preload.ts
+- [ ] T033 [P] Create src/types/index.ts to export all type definitions
+- [ ] T034 Create src/services/electron_bridge.ts with ElectronBridge class wrapping window.electronAPI
+- [ ] T035 [P] Create src/services/editor_service.ts with text manipulation utilities (countCharacters, countLines)
+- [ ] T036 [P] Create src/services/parser_service.ts for client-side Aozora Bunko parsing (preview)
+- [ ] T037 [P] Create src/services/index.ts to export all services
+- [ ] T038 Create src/contexts/AppContext.tsx with dialog management and global state
+- [ ] T039 [P] Create src/styles/global.css with base styles
+- [ ] T040 [P] Create src/styles/editor.css with horizontal/vertical writing modes
+- [ ] T041 [P] Create src/styles/vertical_text.css for ruby notation in vertical mode
+- [ ] T042 [P] Create src/styles/components.css for UI components
+- [ ] T043 [P] Create src/styles/theme.css for color scheme
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -91,28 +100,29 @@ Tauri desktop app structure:
 
 > **NOTE: これらのテストを先に書き、FAILすることを確認してから実装を開始**
 
-- [ ] T036 [P] [US1] Backend: Metadata構造体のユニットテストを tests/backend/unit/test_metadata.rs に作成
-- [ ] T037 [P] [US1] Backend: Document構造体のユニットテストを tests/backend/unit/test_document.rs に作成
-- [ ] T038 [P] [US1] Backend: create_document コマンドのテストを tests/backend/unit/test_commands.rs に作成
-- [ ] T039 [P] [US1] Frontend: EditorService.countCharacters() のテストを tests/frontend/unit/editor_service.test.ts に作成
-- [ ] T040 [P] [US1] Frontend: EditorService.countLines() のテストを tests/frontend/unit/editor_service.test.ts に作成
-- [ ] T041 [P] [US1] Frontend: useEditor フックのテストを tests/frontend/unit/useEditor.test.ts に作成
-- [ ] T042 [P] [US1] Frontend: Editor コンポーネントのテストを tests/frontend/component/Editor.test.tsx に作成
+- [ ] T044 [P] [US1] Backend: Metadata interface validation tests in tests/unit/backend/models/metadata.test.ts
+- [ ] T045 [P] [US1] Backend: Document interface validation tests in tests/unit/backend/models/document.test.ts
+- [ ] T046 [P] [US1] Backend: document:create IPC handler tests in tests/unit/backend/ipc/document_handlers.test.ts
+- [ ] T047 [P] [US1] Frontend: EditorService.countCharacters() tests in tests/unit/frontend/services/editor_service.test.ts
+- [ ] T048 [P] [US1] Frontend: EditorService.countLines() tests in tests/unit/frontend/services/editor_service.test.ts
+- [ ] T049 [P] [US1] Frontend: useEditor hook tests in tests/unit/frontend/hooks/useEditor.test.ts
+- [ ] T050 [P] [US1] Frontend: Editor component tests in tests/component/Editor.test.tsx
 
 ### Implementation for User Story 1
 
-- [ ] T043 [US1] Backend: Metadata::new() メソッドを src-tauri/src/models/metadata.rs に実装（テストがパスすることを確認）
-- [ ] T044 [US1] Backend: Document::new() メソッドを src-tauri/src/models/document.rs に実装（テストがパスすることを確認）
-- [ ] T045 [US1] Backend: create_document コマンドを src-tauri/src/commands/document_commands.rs に実装（テストがパスすることを確認）
-- [ ] T046 [US1] Backend: main.rs にコマンドを登録し AppState を初期化
-- [ ] T047 [US1] Frontend: EditorService.countCharacters() を src/services/editor_service.ts に実装（テストがパスすることを確認）
-- [ ] T048 [US1] Frontend: EditorService.countLines() を src/services/editor_service.ts に実装（テストがパスすることを確認）
-- [ ] T049 [US1] Frontend: useEditor フックを src/hooks/useEditor.ts に実装（カーソル管理、キーボードイベント）
-- [ ] T050 [US1] Frontend: Editor コンポーネントを src/components/Editor.tsx に実装（テキストエリア、IME対応）
-- [ ] T051 [US1] Frontend: Toolbar コンポーネントを src/components/Toolbar.tsx に実装（新規作成ボタン）
-- [ ] T052 [US1] Frontend: StatusBar コンポーネントを src/components/StatusBar.tsx に実装（文字数・行数表示）
-- [ ] T053 [US1] Frontend: App.tsx を更新して Editor, Toolbar, StatusBar を統合
-- [ ] T054 [US1] 統合テスト: 新規ドキュメント作成→テキスト入力→文字数表示の動作確認
+- [ ] T051 [US1] Backend: Implement Metadata validation in electron/main/models/metadata.ts (ensure tests pass)
+- [ ] T052 [US1] Backend: Implement Document creation logic in electron/main/models/document.ts (ensure tests pass)
+- [ ] T053 [US1] Backend: Implement document:create IPC handler in electron/main/ipc/document_handlers.ts (ensure tests pass)
+- [ ] T054 [US1] Backend: Register document handlers in electron/main/main.ts
+- [ ] T055 [US1] Frontend: Implement EditorService.countCharacters() in src/services/editor_service.ts (ensure tests pass)
+- [ ] T056 [US1] Frontend: Implement EditorService.countLines() in src/services/editor_service.ts (ensure tests pass)
+- [ ] T057 [US1] Frontend: Implement useEditor hook in src/hooks/useEditor.ts with cursor management and keyboard events
+- [ ] T058 [US1] Frontend: Implement Editor component in src/components/Editor.tsx with textarea and IME support
+- [ ] T059 [US1] Frontend: Implement Toolbar component in src/components/Toolbar.tsx with new document button
+- [ ] T060 [US1] Frontend: Implement StatusBar component in src/components/StatusBar.tsx with character/line count
+- [ ] T061 [US1] Frontend: Create src/main.tsx as React entry point
+- [ ] T062 [US1] Frontend: Create src/App.tsx integrating Editor, Toolbar, StatusBar with AppContext
+- [ ] T063 [US1] Integration test: Verify new document creation → text input → character count display in tests/integration/basic_editing.test.ts
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -126,39 +136,39 @@ Tauri desktop app structure:
 
 ### Tests for User Story 2 (TDD必須)
 
-- [ ] T055 [P] [US2] Backend: IntegrityService.calculate_hash() のテストを tests/backend/unit/test_integrity_service.rs に作成
-- [ ] T056 [P] [US2] Backend: IntegrityService.verify() のテストを tests/backend/unit/test_integrity_service.rs に作成
-- [ ] T057 [P] [US2] Backend: FileService.read_content() のテストを tests/backend/unit/test_file_service.rs に作成
-- [ ] T058 [P] [US2] Backend: FileService.write_content() のテストを tests/backend/unit/test_file_service.rs に作成
-- [ ] T059 [P] [US2] Backend: FileService.swap_directories() トランザクションテストを tests/backend/integration/test_transactional_save.rs に作成
-- [ ] T060 [P] [US2] Backend: DocumentService.save_document() のテストを tests/backend/unit/test_document_service.rs に作成
-- [ ] T061 [P] [US2] Backend: DocumentService.load_document() のテストを tests/backend/unit/test_document_service.rs に作成
-- [ ] T062 [P] [US2] Backend: save_document と open_document コマンドのテストを tests/backend/unit/test_commands.rs に追加
-- [ ] T063 [P] [US2] Frontend: useDocument.saveDocument() のテストを tests/frontend/unit/useDocument.test.ts に作成
-- [ ] T064 [P] [US2] Frontend: useDocument.openDocument() のテストを tests/frontend/unit/useDocument.test.ts に作成
+- [ ] T064 [P] [US2] Backend: IntegrityService.calculateHash() tests in tests/unit/backend/services/integrity_service.test.ts
+- [ ] T065 [P] [US2] Backend: IntegrityService.verify() tests in tests/unit/backend/services/integrity_service.test.ts
+- [ ] T066 [P] [US2] Backend: FileService.readContent() tests in tests/unit/backend/services/file_service.test.ts
+- [ ] T067 [P] [US2] Backend: FileService.writeContent() tests in tests/unit/backend/services/file_service.test.ts
+- [ ] T068 [P] [US2] Backend: FileService.saveDocumentTransactional() tests with temp dir and atomic rename in tests/unit/backend/services/file_service.test.ts
+- [ ] T069 [P] [US2] Backend: DocumentService.saveDocument() tests in tests/unit/backend/services/document_service.test.ts
+- [ ] T070 [P] [US2] Backend: DocumentService.loadDocument() with integrity verification tests in tests/unit/backend/services/document_service.test.ts
+- [ ] T071 [P] [US2] Backend: document:save and document:open IPC handlers tests in tests/unit/backend/ipc/document_handlers.test.ts
+- [ ] T072 [P] [US2] Frontend: useDocument.saveDocument() tests in tests/unit/frontend/hooks/useDocument.test.ts
+- [ ] T073 [P] [US2] Frontend: useDocument.openDocument() tests in tests/unit/frontend/hooks/useDocument.test.ts
 
 ### Implementation for User Story 2
 
-- [ ] T065 [US2] Backend: IntegrityService.calculate_hash() を src-tauri/src/services/integrity_service.rs に実装
-- [ ] T066 [US2] Backend: IntegrityService.verify() を src-tauri/src/services/integrity_service.rs に実装
-- [ ] T067 [US2] Backend: FileService.read_content() を src-tauri/src/services/file_service.rs に実装
-- [ ] T068 [US2] Backend: FileService.write_content() を src-tauri/src/services/file_service.rs に実装
-- [ ] T069 [US2] Backend: FileService.create_temp_dir() を src-tauri/src/services/file_service.rs に実装
-- [ ] T070 [US2] Backend: FileService.swap_directories() トランザクション処理を src-tauri/src/services/file_service.rs に実装
-- [ ] T071 [US2] Backend: FileService.verify_write_permissions() をsrc-tauri/src/services/file_service.rs に実装
-- [ ] T072 [US2] Backend: MetadataService.read_metadata() を src-tauri/src/services/metadata_service.rs に実装
-- [ ] T073 [US2] Backend: MetadataService.write_metadata() を src-tauri/src/services/metadata_service.rs に実装
-- [ ] T074 [US2] Backend: DocumentService.save_document() を src-tauri/src/services/document_service.rs に実装（トランザクション使用）
-- [ ] T075 [US2] Backend: DocumentService.load_document() を src-tauri/src/services/document_service.rs に実装（整合性検証）
-- [ ] T076 [US2] Backend: save_document コマンドを src-tauri/src/commands/document_commands.rs に実装
-- [ ] T077 [US2] Backend: open_document コマンドを src-tauri/src/commands/document_commands.rs に実装
-- [ ] T078 [US2] Frontend: useDocument フックを src/hooks/useDocument.ts に実装（saveDocument, openDocument メソッド）
-- [ ] T079 [US2] Frontend: Toolbar に保存・開くボタンを src/components/Toolbar.tsx に追加
-- [ ] T080 [US2] Frontend: ErrorDialog コンポーネントを src/components/Dialog/ErrorDialog.tsx に実装
-- [ ] T081 [US2] Frontend: WarningDialog コンポーネントを src/components/Dialog/WarningDialog.tsx に実装
-- [ ] T082 [US2] Frontend: App.tsx でエラーハンドリングとダイアログ表示を統合
-- [ ] T083 [US2] 統合テスト: ファイル保存→再読み込み→内容保持の動作確認
-- [ ] T084 [US2] 統合テスト: 外部編集検知→IntegrityMismatchエラー→警告表示の動作確認
+- [ ] T074 [US2] Backend: Implement IntegrityService.calculateHash() in electron/main/services/integrity_service.ts using Node.js crypto
+- [ ] T075 [US2] Backend: Implement IntegrityService.verify() in electron/main/services/integrity_service.ts
+- [ ] T076 [US2] Backend: Implement FileService.readContent() with path validation using validatePath() in electron/main/services/file_service.ts
+- [ ] T077 [US2] Backend: Implement FileService.writeContent() with path validation using validatePath() in electron/main/services/file_service.ts
+- [ ] T078 [US2] Backend: Implement FileService.createTempDir() using fs.mkdtempSync() in electron/main/services/file_service.ts
+- [ ] T079 [US2] Backend: Implement FileService.saveDocumentTransactional() with path validation, temp + atomic rename in electron/main/services/file_service.ts
+- [ ] T080 [US2] Backend: Implement FileService.verifyWritePermissions() with path validation in electron/main/services/file_service.ts
+- [ ] T081 [US2] Backend: Implement MetadataService.readMetadata() in electron/main/services/metadata_service.ts
+- [ ] T082 [US2] Backend: Implement MetadataService.writeMetadata() in electron/main/services/metadata_service.ts
+- [ ] T083 [US2] Backend: Implement DocumentService.saveDocument() in electron/main/services/document_service.ts with transaction
+- [ ] T084 [US2] Backend: Implement DocumentService.loadDocument() with integrity check in electron/main/services/document_service.ts
+- [ ] T085 [US2] Backend: Implement document:save IPC handler in electron/main/ipc/document_handlers.ts
+- [ ] T086 [US2] Backend: Implement document:open IPC handler in electron/main/ipc/document_handlers.ts
+- [ ] T087 [US2] Frontend: Implement useDocument hook in src/hooks/useDocument.ts with saveDocument and openDocument methods
+- [ ] T088 [US2] Frontend: Add save and open buttons to Toolbar in src/components/Toolbar.tsx
+- [ ] T089 [US2] Frontend: Implement ErrorDialog component in src/components/Dialog/ErrorDialog.tsx
+- [ ] T090 [US2] Frontend: Implement WarningDialog component in src/components/Dialog/WarningDialog.tsx
+- [ ] T091 [US2] Frontend: Integrate error handling and dialog display in src/App.tsx
+- [ ] T092 [US2] Integration test: Verify file save → reload → content persistence in tests/integration/file_operations.test.ts
+- [ ] T093 [US2] Integration test: Verify external edit detection → IntegrityMismatch error → warning display in tests/integration/file_operations.test.ts
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
@@ -172,14 +182,14 @@ Tauri desktop app structure:
 
 ### Tests for User Story 3 (TDD必須)
 
-- [ ] T085 [P] [US3] Frontend: useDocument の自動保存 debounce ロジックのテストを tests/frontend/unit/useDocument.test.ts に追加（jest.useFakeTimers使用）
-- [ ] T086 [P] [US3] Frontend: StatusBar の自動保存メッセージ表示テストを tests/frontend/component/StatusBar.test.tsx に作成
+- [ ] T094 [P] [US3] Frontend: useDocument auto-save debounce logic tests with jest.useFakeTimers in tests/unit/frontend/hooks/useDocument.test.ts
+- [ ] T095 [P] [US3] Frontend: StatusBar auto-save status display tests in tests/component/StatusBar.test.tsx
 
 ### Implementation for User Story 3
 
-- [ ] T087 [US3] Frontend: useDocument に 2秒 debounce 自動保存ロジックを src/hooks/useDocument.ts に実装（useEffect + useRef）
-- [ ] T088 [US3] Frontend: StatusBar に自動保存状態表示を src/components/StatusBar.tsx に追加（「自動保存中...」「保存完了」）
-- [ ] T089 [US3] 統合テスト: テキスト編集→2秒待機→自動保存実行→ステータス更新の動作確認
+- [ ] T096 [US3] Frontend: Implement 2-second debounce auto-save logic in src/hooks/useDocument.ts using useEffect + useRef
+- [ ] T097 [US3] Frontend: Add auto-save status display to StatusBar in src/components/StatusBar.tsx ("自動保存中...", "保存完了")
+- [ ] T098 [US3] Integration test: Verify text edit → 2-second wait → auto-save execution → status update in tests/integration/auto_save.test.ts
 
 **Checkpoint**: At this point, User Stories 1, 2, AND 3 should all work independently
 
@@ -193,18 +203,18 @@ Tauri desktop app structure:
 
 ### Tests for User Story 4 (TDD必須)
 
-- [ ] T090 [P] [US4] Frontend: 縦書き切り替え状態管理のテストを tests/frontend/unit/useEditor.test.ts に追加
-- [ ] T091 [P] [US4] Frontend: StatusBar の切り替えボタンテストを tests/frontend/component/StatusBar.test.tsx に追加
-- [ ] T092 [P] [US4] Frontend: Editor の writing-mode CSS クラス変更テストを tests/frontend/component/Editor.test.tsx に追加
+- [ ] T099 [P] [US4] Frontend: Vertical writing mode state management tests in tests/unit/frontend/hooks/useEditor.test.ts
+- [ ] T100 [P] [US4] Frontend: StatusBar toggle button tests in tests/component/StatusBar.test.tsx
+- [ ] T101 [P] [US4] Frontend: Editor writing-mode CSS class change tests in tests/component/Editor.test.tsx
 
 ### Implementation for User Story 4
 
-- [ ] T093 [US4] Frontend: 縦書き状態管理を App.tsx に追加（useState）
-- [ ] T094 [US4] Frontend: StatusBar に縦書き切り替えボタンを src/components/StatusBar.tsx に追加（↕/↔アイコン）
-- [ ] T095 [US4] Frontend: Editor の CSS クラスを src/components/Editor.tsx で動的切り替え（vertical/horizontal）
-- [ ] T096 [US4] Frontend: vertical_text.css の縦書きスタイルを src/styles/vertical_text.css で調整（IME位置、ルビ表示）
-- [ ] T097 [US4] 統合テスト: 横書き→縦書き切り替え→テキスト表示方向変化の動作確認
-- [ ] T098 [US4] 統合テスト: 縦書きモードでの日本語IME入力動作確認（Windows/macOS/Linux）
+- [ ] T102 [US4] Frontend: Add vertical writing mode state management to src/App.tsx using useState
+- [ ] T103 [US4] Frontend: Add vertical writing toggle button to StatusBar in src/components/StatusBar.tsx (↕/↔ icons)
+- [ ] T104 [US4] Frontend: Update Editor CSS class switching in src/components/Editor.tsx (vertical/horizontal)
+- [ ] T105 [US4] Frontend: Adjust vertical writing styles in src/styles/vertical_text.css (IME position, ruby display)
+- [ ] T106 [US4] Integration test: Verify horizontal → vertical switch → text display direction change in tests/integration/vertical_mode.test.ts
+- [ ] T107 [US4] Integration test: Verify Japanese IME input in vertical mode on Windows/macOS/Linux in tests/integration/vertical_mode.test.ts
 
 **Checkpoint**: At this point, User Stories 1-4 should all work independently
 
@@ -218,21 +228,21 @@ Tauri desktop app structure:
 
 ### Tests for User Story 5 (TDD必須)
 
-- [ ] T099 [P] [US5] Backend: ParserService.parse_ruby() の正規表現テストを tests/backend/unit/test_parser_service.rs に作成
-- [ ] T100 [P] [US5] Backend: Document.parse_content() のテストを tests/backend/unit/test_document.rs に追加
-- [ ] T101 [P] [US5] Frontend: parser_service.highlightRuby() のテストを tests/frontend/unit/parser_service.test.ts に作成
+- [ ] T108 [P] [US5] Backend: ParserService.parseRuby() regex pattern tests in tests/unit/backend/services/parser_service.test.ts
+- [ ] T109 [P] [US5] Backend: Document.parseContent() tests in tests/unit/backend/models/document.test.ts
+- [ ] T110 [P] [US5] Frontend: parser_service.highlightRuby() tests in tests/unit/frontend/services/parser_service.test.ts
 
 ### Implementation for User Story 5
 
-- [ ] T102 [US5] Backend: ParserService.parse_ruby() を src-tauri/src/services/parser_service.rs に実装（正規表現で青空文庫形式パース）
-- [ ] T103 [US5] Backend: Document.parse_content() を src-tauri/src/models/document.rs に実装（decorations配列に格納）
-- [ ] T104 [US5] Backend: DocumentService.load_document() でparse_content()を呼び出し
-- [ ] T105 [US5] Frontend: parser_service.highlightRuby() を src/services/parser_service.ts に実装（HTML <ruby>タグ生成）
-- [ ] T106 [US5] Frontend: プレビューモード切り替えボタンを Toolbar に src/components/Toolbar.tsx 追加
-- [ ] T107 [US5] Frontend: プレビュー表示コンポーネントを src/components/PreviewPane.tsx に実装（highlightRuby使用）
-- [ ] T108 [US5] Frontend: App.tsx でエディタとプレビューの切り替えを統合
-- [ ] T109 [US5] 統合テスト: ルビ記法入力→プレビュー表示→ルビレンダリング確認
-- [ ] T110 [US5] 統合テスト: 縦書きモードでのルビ表示確認
+- [ ] T111 [US5] Backend: Implement ParserService.parseRuby() in electron/main/services/parser_service.ts with Aozora Bunko regex
+- [ ] T112 [US5] Backend: Implement Document.parseContent() in electron/main/models/document.ts populating decorations array
+- [ ] T113 [US5] Backend: Call parseContent() in DocumentService.loadDocument() in electron/main/services/document_service.ts
+- [ ] T114 [US5] Frontend: Implement parser_service.highlightRuby() in src/services/parser_service.ts generating HTML <ruby> tags
+- [ ] T115 [US5] Frontend: Add preview mode toggle button to Toolbar in src/components/Toolbar.tsx
+- [ ] T116 [US5] Frontend: Implement PreviewPane component in src/components/PreviewPane.tsx using highlightRuby()
+- [ ] T117 [US5] Frontend: Integrate editor/preview toggle in src/App.tsx
+- [ ] T118 [US5] Integration test: Verify ruby notation input → preview display → ruby rendering in tests/integration/ruby_preview.test.ts
+- [ ] T119 [US5] Integration test: Verify ruby display in vertical writing mode in tests/integration/ruby_preview.test.ts
 
 **Checkpoint**: At this point, User Stories 1-5 should all work independently
 
@@ -246,21 +256,21 @@ Tauri desktop app structure:
 
 ### Tests for User Story 6 (TDD必須)
 
-- [ ] T111 [P] [US6] Backend: update_metadata コマンドのテストを tests/backend/unit/test_commands.rs に追加
-- [ ] T112 [P] [US6] Backend: get_metadata コマンドのテストを tests/backend/unit/test_commands.rs に追加
-- [ ] T113 [P] [US6] Frontend: useDocument.updateMetadata() のテストを tests/frontend/unit/useDocument.test.ts に追加
-- [ ] T114 [P] [US6] Frontend: MetadataPanel コンポーネントのテストを tests/frontend/component/MetadataPanel.test.tsx に作成
+- [ ] T120 [P] [US6] Backend: metadata:update IPC handler tests in tests/unit/backend/ipc/metadata_handlers.test.ts
+- [ ] T121 [P] [US6] Backend: metadata:get IPC handler tests in tests/unit/backend/ipc/metadata_handlers.test.ts
+- [ ] T122 [P] [US6] Frontend: useDocument.updateMetadata() tests in tests/unit/frontend/hooks/useDocument.test.ts
+- [ ] T123 [P] [US6] Frontend: MetadataPanel component tests in tests/component/MetadataPanel.test.tsx
 
 ### Implementation for User Story 6
 
-- [ ] T115 [US6] Backend: DocumentService.update_metadata() を src-tauri/src/services/document_service.rs に実装
-- [ ] T116 [US6] Backend: get_metadata コマンドを src-tauri/src/commands/metadata_commands.rs に実装
-- [ ] T117 [US6] Backend: update_metadata コマンドを src-tauri/src/commands/metadata_commands.rs に実装
-- [ ] T118 [US6] Frontend: useDocument.updateMetadata() を src/hooks/useDocument.ts に実装
-- [ ] T119 [US6] Frontend: MetadataPanel コンポーネントを src/components/MetadataPanel.tsx に実装（タイトル、著者編集）
-- [ ] T120 [US6] Frontend: StatusBar に文字数カウント表示を src/components/StatusBar.tsx に追加（ルビ除外）
-- [ ] T121 [US6] Frontend: App.tsx でサイドバーに MetadataPanel を統合
-- [ ] T122 [US6] 統合テスト: メタデータ編集→保存→再読み込み→変更保持確認
+- [ ] T124 [US6] Backend: Implement DocumentService.updateMetadata() in electron/main/services/document_service.ts
+- [ ] T125 [US6] Backend: Implement metadata:get IPC handler in electron/main/ipc/metadata_handlers.ts
+- [ ] T126 [US6] Backend: Implement metadata:update IPC handler in electron/main/ipc/metadata_handlers.ts
+- [ ] T127 [US6] Frontend: Implement useDocument.updateMetadata() in src/hooks/useDocument.ts
+- [ ] T128 [US6] Frontend: Implement MetadataPanel component in src/components/MetadataPanel.tsx (title, author editing)
+- [ ] T129 [US6] Frontend: Add character count display to StatusBar in src/components/StatusBar.tsx (excluding ruby notation)
+- [ ] T130 [US6] Frontend: Integrate MetadataPanel into sidebar in src/App.tsx
+- [ ] T131 [US6] Integration test: Verify metadata edit → save → reload → change persistence in tests/integration/metadata_edit.test.ts
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -270,20 +280,21 @@ Tauri desktop app structure:
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T123 [P] Docker環境でのビルド・実行テストを docker-compose.yml で確認
-- [ ] T124 [P] README.md に開発環境セットアップ手順（Docker使用）を追加
-- [ ] T125 [P] エラーメッセージの日本語化を全コンポーネントで確認
-- [ ] T126 [P] キーボードショートカット（Ctrl+S, Ctrl+O, Ctrl+N）の動作確認
-- [ ] T127 [P] Windows での日本語IME動作テスト（MS-IME, Google日本語入力）
-- [ ] T128 [P] macOS での日本語IME動作テスト
-- [ ] T129 [P] Linux での日本語IME動作テスト（iBus, Fcitx）
-- [ ] T130 [P] XSS対策: DOMPurify でのコンテンツサニタイズ確認
-- [ ] T131 [P] パストラバーサル対策: ファイルパス検証の確認
-- [ ] T132 [P] パフォーマンスベンチマーク: 1MBファイル読み込み時間測定（目標2秒以内）
-- [ ] T133 [P] パフォーマンスベンチマーク: ファイル保存時間測定（目標1秒以内）
-- [ ] T134 [P] パフォーマンスベンチマーク: UI応答時間測定（目標100ms以内）
-- [ ] T135 Code cleanup and refactoring across all modules
-- [ ] T136 quickstart.md の手順を実際に実行して検証
+- [ ] T132 [P] Implement XSS sanitization with DOMPurify in src/components/PreviewPane.tsx
+- [ ] T133 [P] Implement path traversal validation in electron/main/utils/path.ts and apply to all file operations
+- [ ] T134 [P] Implement Japanese error message i18n dictionary with all error codes (NOT_FOUND, INVALID_FORMAT, INTEGRITY_MISMATCH, etc.) in electron/main/models/error.ts
+- [ ] T135 [P] Implement keyboard shortcuts (Ctrl+S, Ctrl+O, Ctrl+N) in src/App.tsx
+- [ ] T136 [P] Test Docker build and run with docker-compose.yml
+- [ ] T137 [P] Update README.md with development environment setup instructions (Docker usage)
+- [ ] T138 [P] Verify Japanese error messages across all components
+- [ ] T139 [P] Test Windows Japanese IME (MS-IME, Google Japanese Input)
+- [ ] T140 [P] Test macOS Japanese IME
+- [ ] T141 [P] Test Linux Japanese IME (iBus, Fcitx)
+- [ ] T142 [P] Performance benchmark: Measure 1MB file load time (target <2 seconds) in tests/benchmarks/file_io.bench.ts
+- [ ] T143 [P] Performance benchmark: Measure file save time (target <1 second) in tests/benchmarks/file_io.bench.ts
+- [ ] T144 [P] Performance benchmark: Measure UI response time (target <100ms) in tests/benchmarks/ui_response.bench.ts
+- [ ] T145 Code cleanup and refactoring across all modules
+- [ ] T146 Run quickstart.md procedures to validate setup instructions
 
 ---
 
@@ -311,7 +322,7 @@ Tauri desktop app structure:
 
 - Tests MUST be written and FAIL before implementation (TDD mandatory)
 - Backend models before services
-- Backend services before commands
+- Backend services before IPC handlers
 - Frontend types before services
 - Frontend services before hooks
 - Frontend hooks before components
@@ -334,9 +345,9 @@ Tauri desktop app structure:
 
 ```bash
 # Launch all tests for User Story 1 together (TDD):
-Task: "Backend: Metadata構造体のユニットテストを tests/backend/unit/test_metadata.rs に作成"
-Task: "Backend: Document構造体のユニットテストを tests/backend/unit/test_document.rs に作成"
-Task: "Frontend: EditorService.countCharacters() のテストを tests/frontend/unit/editor_service.test.ts に作成"
+Task: "Backend: Metadata interface validation tests in tests/unit/backend/models/metadata.test.ts"
+Task: "Backend: Document interface validation tests in tests/unit/backend/models/document.test.ts"
+Task: "Frontend: EditorService.countCharacters() tests in tests/unit/frontend/services/editor_service.test.ts"
 ```
 
 ---
@@ -391,3 +402,44 @@ With multiple developers:
 - Avoid: vague tasks, same file conflicts, cross-story dependencies that break independence
 - **Japanese comments**: All code comments MUST be in Japanese per Constitution
 - **Docker first**: Always use `docker compose up` to start development environment
+- **Electron IPC**: Use contextBridge + ipcMain.handle for all backend communication
+- **Node.js APIs**: Use fs.promises, crypto, path modules (no Rust equivalents)
+
+---
+
+## Summary
+
+**Total Tasks**: 146
+**Setup**: 10 tasks (T001-T010)
+**Foundational**: 33 tasks (T011-T043)
+**User Story 1**: 20 tasks (T044-T063) - 7 tests + 13 implementation
+**User Story 2**: 30 tasks (T064-T093) - 10 tests + 20 implementation
+**User Story 3**: 5 tasks (T094-T098) - 2 tests + 3 implementation
+**User Story 4**: 9 tasks (T099-T107) - 3 tests + 6 implementation
+**User Story 5**: 12 tasks (T108-T119) - 3 tests + 9 implementation
+**User Story 6**: 12 tasks (T120-T131) - 4 tests + 8 implementation
+**Polish**: 15 tasks (T132-T146)
+
+**Parallel Opportunities**: 78 tasks marked [P] can run in parallel
+**Independent User Stories**: US1, US2, US4, US5 (4 stories can start simultaneously after Foundational)
+**MVP Scope**: US1 + US2 (50 tasks total including Setup and Foundational)
+
+**Tech Stack Alignment**:
+
+- ✅ Electron + Node.js (Constitution v1.7.0 compliant)
+- ✅ TypeScript strict mode (type safety)
+- ✅ React 18 (UI framework)
+- ✅ Vite (build tool)
+- ✅ Vitest + Playwright + React Testing Library (testing)
+- ✅ Docker single-service (containerized development)
+- ✅ fs.promises + fs-extra (transactional file operations)
+- ✅ Node.js crypto (SHA256 hashing)
+- ✅ contextBridge + ipcMain (secure IPC)
+
+**Next Steps**:
+
+1. Start Phase 1 (Setup) immediately
+2. Complete Phase 2 (Foundational) before any user story work
+3. Begin User Story 1 and 2 in parallel (MVP)
+4. Validate MVP before proceeding to P2/P3 stories
+5. Run `/speckit.analyze` to verify task completeness and consistency
