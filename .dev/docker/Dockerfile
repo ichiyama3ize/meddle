@@ -37,12 +37,32 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# xvfb起動スクリプト
-RUN echo '#!/bin/bash\n\
-    Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &\n\
+# xdpyinfoをインストール（X server待機用）
+RUN apt-get update && apt-get install -y x11-utils && rm -rf /var/lib/apt/lists/*
+
+# xvfb起動スクリプトを作成
+RUN printf '#!/bin/bash\n\
+    set -e\n\
+    echo "Starting Xvfb..."\n\
+    Xvfb :99 -screen 0 1024x768x24 -ac +extension GLX +render -noreset > /var/log/xvfb.log 2>&1 &\n\
+    XVFB_PID=$!\n\
     export DISPLAY=:99\n\
-    exec "$@"' > /usr/local/bin/xvfb-run.sh \
-    && chmod +x /usr/local/bin/xvfb-run.sh
+    echo "Waiting for X server to be ready..."\n\
+    for i in {1..30}; do\n\
+    if xdpyinfo -display :99 >/dev/null 2>&1; then\n\
+    echo "X server is ready"\n\
+    break\n\
+    fi\n\
+    if [ $i -eq 30 ]; then\n\
+    echo "X server failed to start"\n\
+    cat /var/log/xvfb.log\n\
+    exit 1\n\
+    fi\n\
+    echo "Waiting for X server... ($i/30)"\n\
+    sleep 0.5\n\
+    done\n\
+    echo "Starting application with DISPLAY=$DISPLAY"\n\
+    exec "$@"\n' > /usr/local/bin/xvfb-run.sh && chmod +x /usr/local/bin/xvfb-run.sh
 
 # package.jsonとpackage-lock.json（存在する場合）をコピー
 COPY package*.json ./
