@@ -28,16 +28,16 @@ Electron desktop app structure:
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create docker-compose.yml for single-service Electron development environment in project root
-- [ ] T002 Create Dockerfile with Node.js 20 + Electron + xvfb for headless testing in project root
-- [ ] T003 Create .env.example with environment variables template in project root
-- [ ] T004 [P] Initialize package.json with dependencies (Electron, React, Vite, TypeScript) in project root
-- [ ] T005 [P] Add devDependencies (Vitest, Playwright, React Testing Library, ESLint, Prettier) to package.json
-- [ ] T006 [P] Create tsconfig.json with strict mode enabled for both main and renderer processes in project root
-- [ ] T007 [P] Create vite.config.ts with Electron plugin and React plugin in project root
-- [ ] T008 [P] Create electron-builder.yml for Windows/macOS/Linux packaging in project root
-- [ ] T009 [P] Configure ESLint and Prettier for Japanese comments in project root
-- [ ] T010 [P] Create .gitignore with Electron-specific patterns in project root
+- [x] T001 Create docker-compose.yml for single-service Electron development environment in project root
+- [x] T002 Create Dockerfile with Node.js 20 + Electron + xvfb for headless testing in project root
+- [x] T003 Create .env.example with environment variables template in project root
+- [x] T004 [P] Initialize package.json with dependencies (Electron, React, Vite, TypeScript) in project root
+- [x] T005 [P] Add devDependencies (Vitest, Playwright, React Testing Library, ESLint, Prettier) to package.json
+- [x] T006 [P] Create tsconfig.json with strict mode enabled for both main and renderer processes in project root
+- [x] T007 [P] Create vite.config.ts with Electron plugin and React plugin in project root
+- [x] T008 [P] Create electron-builder.yml for Windows/macOS/Linux packaging in project root
+- [x] T009 [P] Configure ESLint and Prettier for Japanese comments in project root
+- [x] T010 [P] Create .gitignore with Electron-specific patterns in project root
 
 ---
 

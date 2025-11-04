@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-electron/
+build/
+coverage/
+*.min.js
+*.config.js
+*.config.ts
+vite.config.ts
+vitest.config.ts

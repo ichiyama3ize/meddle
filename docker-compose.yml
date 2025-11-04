@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  meddle-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: meddle-electron-dev
+    volumes:
+      # ソースコードをマウント（ホットリロード対応）
+      - .:/app
+      # node_modulesは除外（コンテナ内のものを使用）
+      - /app/node_modules
+    ports:
+      # Vite開発サーバー
+      - "${VITE_PORT:-5173}:5173"
+      # Electron リモートデバッグ
+      - "${ELECTRON_DEBUG_PORT:-9229}:9229"
+    environment:
+      # Node.js環境変数
+      - NODE_ENV=development
+      - DISPLAY=:99
+      # Electron設定
+      - ELECTRON_ENABLE_LOGGING=1
+      - ELECTRON_DISABLE_SECURITY_WARNINGS=true
+    env_file:
+      - .env
+    command: npm run dev
+    # xvfb for headless Electron testing
+    init: true
+    stdin_open: true
+    tty: true
+    networks:
+      - meddle-network
+
+networks:
+  meddle-network:
+    driver: bridge

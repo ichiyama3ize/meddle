@@ -1,3 +1,64 @@
-memo.md
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
 
+# Build outputs
+dist/
+dist-electron/
+build/
+release/
+out/
+*.local
+
+# Testing
+coverage/
+.nyc_output/
+*.lcov
+
+# Environment variables
 .env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# Electron
+*.asar
+*.dmg
+*.app
+*.exe
+*.deb
+*.rpm
+*.AppImage
+
+# OS
+Thumbs.db
+.DS_Store
+*.tmp
+
+# Misc
+.cache/
+.parcel-cache/
+.vite/
