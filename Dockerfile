@@ -39,16 +39,17 @@ RUN apt-get update && apt-get install -y \
 
 # xvfb起動スクリプト
 RUN echo '#!/bin/bash\n\
-Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &\n\
-export DISPLAY=:99\n\
-exec "$@"' > /usr/local/bin/xvfb-run.sh \
+    Xvfb :99 -screen 0 1024x768x24 > /dev/null 2>&1 &\n\
+    export DISPLAY=:99\n\
+    exec "$@"' > /usr/local/bin/xvfb-run.sh \
     && chmod +x /usr/local/bin/xvfb-run.sh
 
 # package.jsonとpackage-lock.json（存在する場合）をコピー
 COPY package*.json ./
 
 # 依存関係インストール（開発依存も含む）
-RUN npm ci
+# package-lock.jsonが同期していない場合があるため、npm installを使用
+RUN npm install
 
 # ソースコード全体をコピー
 COPY . .
